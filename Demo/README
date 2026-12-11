@@ -1,0 +1,41 @@
+# DEMO – Multi-whisker live direction and speed
+
+`whisker_multi_live_multisave.m` reads two whisker sensors in real time from a serial port. It shows the stimulus direction on each whisker and the speed of an object moving between them. It also logs everything to disk, so a video can be reconstructed later.
+
+The script is self-contained: no other files are needed.
+
+## Requirements
+- MATLAB R2019b or newer (no extra toolboxes)
+- Two sensors streaming over serial, **one line per sample with 4 numbers**: `S1 S2 S3 S4`
+  (sensor A = S1 S2, sensor B = S3 S4; labels such as `S1:` are ignored)
+
+## Quick start
+1. Open the script and edit the parameters at the top:
+   - `portName` – your serial port (e.g. `'COM3'`)
+   - `baudRate` – default `115200`
+   - `serialCols` – column order of S1..S4 in the serial line, if different
+   - `logFolder` – where to save the logs (falls back to the current folder if it does not exist)
+2. Close any other program using the port (e.g. Tactile Sensor Suite).
+3. Run the script and type the position of whisker 2 relative to whisker 1 in cm, as `North;East;Up` (e.g. `10;0;0`).
+4. Follow the instructions in the yellow banner:
+   - **Zero:** keep both whiskers still (3 s).
+   - **Choose whisker 1:** stimulate the whisker you want as the base.
+   - **Directions:** for each whisker, push towards NORTH and then EAST (2 strokes each).
+5. Measurement starts. Close the window to stop and save.
+
+The buttons at the bottom left redo the zero or the direction calibration.
+
+**No hardware?** Set `source = 'simulated'` to run with synthetic sensors and an automatic calibration.
+
+## Output
+Each run creates 5 files named `whisker_multi_<date_time>_*` in `logFolder`. They are written every 2 s, so nothing is lost if MATLAB stops.
+
+| File | Content |
+|---|---|
+| `_data.csv` | every sample: raw S1–S4, North/East/amplitude/direction per whisker, phase |
+| `_events.csv` | timeline of instructions, calibration strokes, stimuli and impacts |
+| `_speed.csv` | one row per impact: Δt, speed (cm/s), type |
+| `_calibration.csv` | whisker-to-sensor map and calibration matrices |
+| `_meta.json` | PC clock at t = 0, distance and all parameters |
+
+Speed sign: **> 0** means the motion goes from whisker 1 to whisker 2, and **< 0** the opposite way. Impacts faster than `vMax` (default 100 cm/s) are labelled *simultaneous*.
